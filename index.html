@@ -38,7 +38,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Grain papier coton subtil */
     body::before {
       content: "";
       position: fixed;
@@ -49,7 +48,6 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Cadre éditorial discret autour de la page */
     .page-frame {
       position: fixed;
       inset: 14px;
@@ -67,7 +65,6 @@
       z-index: 20;
     }
 
-    /* En-tête façon maison de couture */
     header {
       position: relative;
       z-index: 5;
@@ -106,7 +103,7 @@
 
     h1 {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(2.8rem, 6vw, 4.4rem);
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
       font-weight: 500;
       line-height: 1.05;
       letter-spacing: 0.02em;
@@ -117,20 +114,19 @@
     .subtitle {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
-      font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+      font-size: clamp(1.25rem, 2.8vw, 1.75rem);
       font-weight: 400;
       color: var(--rose-accent);
       margin-bottom: 2rem;
     }
 
-    /* Barre d'information minimaliste */
     .editorial-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 0.9rem 2rem;
-      padding: 0.95rem 0;
+      gap: 0.75rem 1.8rem;
+      padding: 0.95rem 0.5rem;
       border-top: 1px solid var(--border-fine);
       border-bottom: 1px solid var(--border-fine);
       font-size: 0.72rem;
@@ -152,12 +148,6 @@
       background: var(--rose-accent);
     }
 
-    @media (max-width: 600px) {
-      .meta-sep { display: none; }
-      .page-frame { inset: 8px; }
-    }
-
-    /* Grille 24 cases */
     .grid {
       position: relative;
       z-index: 5;
@@ -180,14 +170,15 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Pas de overflow:hidden ici pour permettre à la porte de pivoter en 3D */
     .door {
       width: 100%;
       height: 100%;
       position: relative;
       border-radius: 4px;
-      overflow: hidden;
       background: #ffffff;
       box-shadow: 0 10px 28px rgba(130, 35, 70, 0.08);
+      transform-style: preserve-3d;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
     }
 
@@ -196,7 +187,6 @@
       box-shadow: 0 16px 34px rgba(130, 35, 70, 0.15);
     }
 
-    /* Contenu révélé : photo + citation en dessous */
     .door-content {
       width: 100%;
       height: 100%;
@@ -204,6 +194,8 @@
       cursor: pointer;
       padding: 8px 8px 10px;
       background: #ffffff;
+      border-radius: 4px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
     }
@@ -272,19 +264,23 @@
       color: var(--rose-accent);
     }
 
-    /* Porte fermée */
+    /* Porte fermée avec animation 3D fluide */
     .door-cover {
       position: absolute;
       inset: 0;
       z-index: 3;
+      border-radius: 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       transform-origin: left center;
-      transition: transform 0.95s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.55s ease;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease 0.45s;
       cursor: pointer;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .door-cover::before {
@@ -319,7 +315,7 @@
       margin-top: 0.65rem;
     }
 
-    /* Case future (verrouillée) : rose poudré */
+    /* Case future (verrouillée) */
     .door.is-locked .door-cover {
       background: linear-gradient(155deg, #fbe6ee 0%, var(--bg-card-locked) 100%);
       color: var(--ink-secondary);
@@ -329,16 +325,17 @@
     .door.is-locked .door-number { opacity: 0.78; }
     .door.is-locked .door-label { opacity: 0.55; }
 
-    /* Case du jour : rose framboise couture */
-    .door.is-today .door-cover {
+    /* Case disponible (aujourd'hui ou jours passés non encore ouverts) */
+    .door.is-available .door-cover {
       background: linear-gradient(155deg, var(--bg-card-today-top) 0%, var(--bg-card-today-bot) 100%);
       color: #fff8fa;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
     }
 
-    .door.is-today .door-cover::before { border-color: rgba(255, 228, 236, 0.55); }
-    .door.is-today .door-cover::after { border-color: rgba(226, 199, 153, 0.4); }
+    .door.is-available .door-cover::before { border-color: rgba(255, 228, 236, 0.55); }
+    .door.is-available .door-cover::after { border-color: rgba(226, 199, 153, 0.4); }
 
-    .door.is-today .door-label {
+    .door.is-available .door-label {
       color: var(--gold-light);
       padding-bottom: 3px;
       border-bottom: 1px solid rgba(226, 199, 153, 0.65);
@@ -352,9 +349,17 @@
       opacity: 0.9;
     }
 
-    /* Case ouverte */
+    /* Case ouverte : rotation 3D réelle vers la gauche */
     .door.is-open .door-cover {
-      transform: rotateY(-108deg);
+      transform: rotateY(-120deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Ouverture sans animation pour les cases déjà mémorisées au chargement */
+    .door.is-open-instant .door-cover {
+      transition: none;
+      transform: rotateY(-120deg);
       opacity: 0;
       pointer-events: none;
     }
@@ -378,11 +383,11 @@
       color: var(--ink-secondary);
     }
 
-    /* Modale galerie façon tirage encadré */
+    /* Modale galerie */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(54, 16, 30, 0.82);
+      background: rgba(54, 16, 30, 0.85);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
@@ -390,7 +395,7 @@
       align-items: center;
       justify-content: center;
       z-index: 100;
-      padding: 2rem 1.25rem;
+      padding: 1.5rem 1rem;
     }
 
     .modal.active {
@@ -405,10 +410,11 @@
 
     .modal-frame {
       background: #ffffff;
-      padding: 16px 18px 26px;
+      padding: 14px 16px 24px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
-      max-width: min(560px, 90vw);
-      max-height: 90vh;
+      max-width: min(540px, 92vw);
+      max-height: 84vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -423,16 +429,16 @@
 
     .modal-frame img {
       max-width: 100%;
-      max-height: 58vh;
+      max-height: 54vh;
       object-fit: contain;
       display: block;
     }
 
     .modal-quote {
-      margin-top: 18px;
+      margin-top: 16px;
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
-      font-size: 1.45rem;
+      font-size: clamp(1.15rem, 3.5vw, 1.45rem);
       line-height: 1.3;
       color: var(--ink-primary);
       max-width: 460px;
@@ -451,7 +457,7 @@
       margin-top: 12px;
       padding-top: 10px;
       border-top: 1px solid var(--border-fine);
-      width: 60%;
+      width: 65%;
       font-size: 0.65rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
@@ -460,30 +466,109 @@
 
     .modal-btn {
       position: fixed;
-      background: rgba(255, 245, 248, 0.14);
-      border: 1px solid rgba(255, 245, 248, 0.35);
+      background: rgba(255, 245, 248, 0.16);
+      border: 1px solid rgba(255, 245, 248, 0.38);
       color: #fff5f8;
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       transition: background 0.2s ease, border-color 0.2s ease;
       z-index: 110;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .modal-btn:hover {
-      background: rgba(255, 245, 248, 0.26);
+      background: rgba(255, 245, 248, 0.28);
       border-color: var(--gold-light);
     }
 
-    .modal-close { top: 24px; right: 26px; }
+    .modal-close { top: 20px; right: 20px; }
     .modal-prev { left: 22px; top: 50%; transform: translateY(-50%); }
     .modal-next { right: 22px; top: 50%; transform: translateY(-50%); }
     .modal-btn.hidden { display: none; }
+
+    /* Responsive Mobile */
+    @media (max-width: 640px) {
+      body {
+        padding: 2.5rem 0.9rem 4rem;
+      }
+
+      .page-frame {
+        inset: 7px;
+      }
+
+      header {
+        margin-bottom: 2.2rem;
+      }
+
+      .editorial-meta {
+        flex-direction: column;
+        gap: 0.45rem;
+        font-size: 0.66rem;
+      }
+
+      .meta-sep {
+        display: none;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.85rem;
+      }
+
+      .door-wrapper {
+        aspect-ratio: 3 / 4.8;
+      }
+
+      .door-number {
+        font-size: 2.4rem;
+      }
+
+      .door-label {
+        font-size: 0.54rem;
+        letter-spacing: 0.18em;
+      }
+
+      .door-content {
+        padding: 6px 6px 8px;
+      }
+
+      .door-quote-text {
+        font-size: 0.78rem;
+        -webkit-line-clamp: 3;
+      }
+
+      .door-quote-author {
+        font-size: 0.5rem;
+      }
+
+      .day-badge {
+        font-size: 0.75rem;
+        padding: 1px 7px;
+        bottom: 6px;
+        right: 6px;
+      }
+
+      /* Flèches de modale en bas sur mobile pour ne pas masquer la photo */
+      .modal-frame {
+        margin-bottom: 3.5rem;
+        max-height: 76vh;
+      }
+
+      .modal-prev, .modal-next {
+        top: auto;
+        bottom: 18px;
+        transform: none;
+      }
+
+      .modal-prev { left: calc(50% - 58px); }
+      .modal-next { right: calc(50% - 58px); }
+    }
   </style>
 </head>
 <body>
@@ -522,7 +607,8 @@
   </div>
 
   <script>
-    const IMAGES_CACHE_KEY = 'advent_queen_my_cat_urls';
+    const OPENED_STORAGE_KEY = 'advent_queen_my_opened_v2';
+    const IMAGES_CACHE_KEY = 'advent_queen_my_cataas_fixed_v1';
     const SHUFFLE_ORDER = false;
 
     const QUOTES = [
@@ -569,7 +655,26 @@
     let openedDaysList = [];
     let currentModalDay = null;
 
-    // --- Chargement fiable des 24 photos de chats ---
+    // --- Gestion de la mémoire des cases ouvertes ---
+    function getOpenedStorage() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(OPENED_STORAGE_KEY) || '[]');
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOpenedDay(day) {
+      const opened = getOpenedStorage();
+      if (!opened.includes(day)) {
+        opened.push(day);
+        opened.sort((a, b) => a - b);
+        localStorage.setItem(OPENED_STORAGE_KEY, JSON.stringify(opened));
+      }
+    }
+
+    // --- Récupération de 24 identifiants fixes via l'API CATAAS ---
     async function loadCatImages() {
       try {
         const cached = JSON.parse(localStorage.getItem(IMAGES_CACHE_KEY) || '[]');
@@ -579,29 +684,35 @@
         }
       } catch {}
 
-      try {
-        const requests = [1, 2, 3].map(() =>
-          fetch('https://api.thecatapi.com/v1/images/search?limit=10').then(r => {
-            if (!r.ok) throw new Error('API error');
-            return r.json();
-          })
-        );
-        const results = await Promise.all(requests);
-        const uniqueUrls = [...new Set(results.flat().map(item => item.url).filter(Boolean))].slice(0, 24);
+      const endpoints = [
+        'https://cataas.com/api/cats?tags=cute&limit=30&skip=0',
+        'https://cataas.com/api/cats?limit=30&skip=0'
+      ];
 
-        if (uniqueUrls.length >= 24) {
-          IMAGES = uniqueUrls;
-          localStorage.setItem(IMAGES_CACHE_KEY, JSON.stringify(IMAGES));
-          return;
-        }
-      } catch {}
+      for (const url of endpoints) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) continue;
+          const data = await response.json();
 
-      IMAGES = Array.from({ length: 24 }, (_, i) =>
-        `https://cataas.com/cat/cute?width=600&height=800&day=${i + 1}`
-      );
+          const fixedUrls = [...new Set(
+            data
+              .map(cat => cat.id || cat._id)
+              .filter(Boolean)
+          )]
+            .slice(0, 24)
+            .map(id => `https://cataas.com/cat/${id}`);
+
+          if (fixedUrls.length === 24) {
+            IMAGES = fixedUrls;
+            localStorage.setItem(IMAGES_CACHE_KEY, JSON.stringify(IMAGES));
+            return;
+          }
+        } catch {}
+      }
     }
 
-    // --- Plus gros flocons doux (blancs & rose pâle) ---
+    // --- Flocons doux (blancs & rose pâle) ---
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
     let snowflakes = [];
@@ -613,7 +724,7 @@
 
     function initSnow() {
       resizeCanvas();
-      const count = Math.min(75, Math.floor(window.innerWidth / 18));
+      const count = Math.min(70, Math.floor(window.innerWidth / 16));
       snowflakes = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
@@ -705,18 +816,12 @@
       if (photoContainer.querySelector('img')) return;
       const img = document.createElement('img');
       img.referrerPolicy = 'no-referrer';
-      img.src = IMAGES[day - 1] || `https://cataas.com/cat/cute?width=600&height=800&day=${day}`;
+      img.src = IMAGES[day - 1] || getFallbackImage(day);
       img.alt = `Photo du ${day} décembre`;
 
-      let triedBackup = false;
       img.onerror = () => {
-        if (!triedBackup) {
-          triedBackup = true;
-          img.src = `https://cataas.com/cat?width=600&height=800&r=${day}`;
-        } else {
-          img.onerror = null;
-          img.src = getFallbackImage(day);
-        }
+        img.onerror = null;
+        img.src = getFallbackImage(day);
       };
       photoContainer.prepend(img);
     }
@@ -766,6 +871,7 @@
       const now = new Date();
       const month = now.getMonth(); // 11 = Décembre
       const currentDay = now.getDate();
+      const savedOpened = getOpenedStorage();
 
       const formatted = now.toLocaleDateString('fr-FR', {
         weekday: 'long', day: 'numeric', month: 'long'
@@ -791,28 +897,15 @@
         door.className = 'door';
         door.dataset.day = day;
 
-        let isPast = false;
-        let isToday = false;
-        let isLocked = true;
+        const isAvailable = (month === 11 && day <= currentDay);
+        const isLocked = !isAvailable;
+        const isAlreadyOpened = isAvailable && savedOpened.includes(day);
 
-        if (month === 11) {
-          if (day < currentDay) {
-            isPast = true;
-            isLocked = false;
-          } else if (day === currentDay) {
-            isToday = true;
-            isLocked = false;
-          }
-        }
-
-        // Seuls les jours passés sont déjà ouverts ; la case du jour attend le clic
-        const isOpen = isPast;
-
-        if (isOpen) {
-          door.classList.add('is-open');
+        if (isAlreadyOpened) {
+          door.classList.add('is-available', 'is-open-instant');
           openedDaysList.push(day);
-        } else if (isToday) {
-          door.classList.add('is-today');
+        } else if (isAvailable) {
+          door.classList.add('is-available');
         } else {
           door.classList.add('is-locked');
         }
@@ -839,12 +932,12 @@
         content.appendChild(photoWrap);
         content.appendChild(quoteArea);
 
-        if (isOpen) {
+        if (isAlreadyOpened) {
           mountImage(photoWrap, day);
         }
 
         content.addEventListener('click', () => {
-          if (door.classList.contains('is-open')) {
+          if (door.classList.contains('is-open') || door.classList.contains('is-open-instant')) {
             openModalForDay(day);
           }
         });
@@ -853,8 +946,8 @@
         cover.className = 'door-cover';
 
         const displayNum = String(day).padStart(2, '0');
-        const labelText = isToday ? 'Ouvrir' : 'Décembre';
-        cover.innerHTML = `${isToday ? starSvg : ''}<span class="door-number">${displayNum}</span><span class="door-label">${labelText}</span>`;
+        const labelText = isAvailable ? 'Ouvrir' : 'Décembre';
+        cover.innerHTML = `${isAvailable ? starSvg : ''}<span class="door-number">${displayNum}</span><span class="door-label">${labelText}</span>`;
 
         cover.addEventListener('click', () => {
           if (isLocked) {
@@ -864,8 +957,8 @@
             return;
           }
           mountImage(photoWrap, day);
-          door.classList.remove('is-today');
           door.classList.add('is-open');
+          saveOpenedDay(day);
           if (!openedDaysList.includes(day)) {
             openedDaysList.push(day);
             openedDaysList.sort((a, b) => a - b);
