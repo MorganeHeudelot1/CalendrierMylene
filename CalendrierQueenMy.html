@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maison Queen My — Calendrier de l'Avent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #fceef3;
+      --bg-card-locked: #f6dbe5;
+      --bg-card-today-top: #d85c84;
+      --bg-card-today-bot: #a63259;
+      --ink-primary: #4a1528;
+      --ink-secondary: #8c4860;
+      --rose-accent: #cf567f;
+      --rose-soft: #eab8c9;
+      --gold: #b88f56;
+      --gold-light: #e2c799;
+      --border-fine: rgba(166, 50, 89, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', -apple-system, sans-serif;
+      background: radial-gradient(circle at top center, #fff5f8 0%, var(--bg-paper) 55%, #f7dce6 100%);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      padding: 4rem 1.5rem 6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grain papier coton subtil */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Cadre éditorial discret autour de la page */
+    .page-frame {
+      position: fixed;
+      inset: 14px;
+      border: 1px solid rgba(207, 86, 127, 0.25);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* En-tête façon maison de couture */
+    header {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      max-width: 720px;
+      width: 100%;
+      margin-bottom: 3.5rem;
+      animation: fadeSoft 1s ease-out both;
+    }
+
+    @keyframes fadeSoft {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .maison-label {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--rose-accent);
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .maison-label::before,
+    .maison-label::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--rose-soft);
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.8rem, 6vw, 4.4rem);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: var(--ink-primary);
+      margin-bottom: 0.45rem;
+    }
+
+    .subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+      font-weight: 400;
+      color: var(--rose-accent);
+      margin-bottom: 2rem;
+    }
+
+    /* Barre d'information minimaliste */
+    .editorial-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem 2rem;
+      padding: 0.95rem 0;
+      border-top: 1px solid var(--border-fine);
+      border-bottom: 1px solid var(--border-fine);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .editorial-meta strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--rose-accent);
+    }
+
+    @media (max-width: 600px) {
+      .meta-sep { display: none; }
+      .page-frame { inset: 8px; }
+    }
+
+    /* Grille 24 cases */
+    .grid {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 1.4rem;
+      width: 100%;
+      max-width: 1120px;
+    }
+
+    .door-wrapper {
+      aspect-ratio: 3 / 4;
+      perspective: 1400px;
+      opacity: 0;
+      animation: cardAppear 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardAppear {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .door {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(130, 35, 70, 0.08);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .door:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 34px rgba(130, 35, 70, 0.15);
+    }
+
+    /* Photo révélée */
+    .door-content {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+      padding: 8px;
+      background: #ffffff;
+    }
+
+    .door-content img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .door-content:hover img {
+      transform: scale(1.04);
+    }
+
+    .day-badge {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      z-index: 2;
+      background: rgba(255, 245, 248, 0.94);
+      color: var(--ink-primary);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      padding: 2px 10px;
+      border: 1px solid rgba(207, 86, 127, 0.35);
+    }
+
+    /* Porte fermée */
+    .door-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-origin: left center;
+      transition: transform 0.95s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.55s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Double filet doré/rose façon coffret */
+    .door-cover::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(207, 86, 127, 0.32);
+      pointer-events: none;
+    }
+
+    .door-cover::after {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border: 1px solid rgba(184, 143, 86, 0.25);
+      pointer-events: none;
+    }
+
+    .door-number {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 3rem;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+
+    .door-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      margin-top: 0.65rem;
+    }
+
+    /* Case future (verrouillée) : rose poudré */
+    .door.is-locked .door-cover {
+      background: linear-gradient(155deg, #fbe6ee 0%, var(--bg-card-locked) 100%);
+      color: var(--ink-secondary);
+      cursor: not-allowed;
+    }
+
+    .door.is-locked .door-number {
+      opacity: 0.78;
+    }
+
+    .door.is-locked .door-label {
+      opacity: 0.55;
+    }
+
+    /* Case du jour : rose framboise couture */
+    .door.is-today .door-cover {
+      background: linear-gradient(155deg, var(--bg-card-today-top) 0%, var(--bg-card-today-bot) 100%);
+      color: #fff8fa;
+    }
+
+    .door.is-today .door-cover::before {
+      border-color: rgba(255, 228, 236, 0.55);
+    }
+
+    .door.is-today .door-cover::after {
+      border-color: rgba(226, 199, 153, 0.4);
+    }
+
+    .door.is-today .door-label {
+      color: var(--gold-light);
+      padding-bottom: 3px;
+      border-bottom: 1px solid rgba(226, 199, 153, 0.65);
+    }
+
+    .ornament {
+      width: 14px;
+      height: 14px;
+      margin-bottom: 0.5rem;
+      color: var(--gold-light);
+      opacity: 0.9;
+    }
+
+    /* Case ouverte */
+    .door.is-open .door-cover {
+      transform: rotateY(-108deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Refus discret si verrouillée */
+    @keyframes gentleRefuse {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .shake { animation: gentleRefuse 0.3s ease; }
+
+    /* Pied de page */
+    footer {
+      position: relative;
+      z-index: 5;
+      margin-top: 4rem;
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Modale galerie façon tirage encadré */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(54, 16, 30, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 2rem 1.25rem;
+    }
+
+    .modal.active {
+      display: flex;
+      animation: modalFade 0.25s ease;
+    }
+
+    @keyframes modalFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-frame {
+      background: #ffffff;
+      padding: 14px 14px 44px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+      max-width: 90vw;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: frameIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes frameIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-frame img {
+      max-width: calc(86vw - 28px);
+      max-height: calc(78vh - 58px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-caption {
+      margin-top: 14px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--ink-primary);
+    }
+
+    .modal-btn {
+      position: fixed;
+      background: rgba(255, 245, 248, 0.14);
+      border: 1px solid rgba(255, 245, 248, 0.35);
+      color: #fff5f8;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      z-index: 110;
+    }
+
+    .modal-btn:hover {
+      background: rgba(255, 245, 248, 0.26);
+      border-color: var(--gold-light);
+    }
+
+    .modal-close { top: 24px; right: 26px; }
+    .modal-prev { left: 22px; top: 50%; transform: translateY(-50%); }
+    .modal-next { right: 22px; top: 50%; transform: translateY(-50%); }
+    .modal-btn.hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="page-frame"></div>
+  <canvas id="snow-canvas"></canvas>
+
+  <header>
+    <div class="maison-label">Collection Décembre</div>
+    <h1>Calendrier de l'Avent</h1>
+    <p class="subtitle">Édition spéciale pour Queen My</p>
+
+    <div class="editorial-meta">
+      <span id="status-date"></span>
+      <span class="meta-sep"></span>
+      <span>Prochaine case dans <strong id="countdown">--:--:--</strong></span>
+      <span class="meta-sep"></span>
+      <span>Ouvertes : <strong id="progress-text">0 / 24</strong></span>
+    </div>
+  </header>
+
+  <main class="grid" id="calendar-grid"></main>
+
+  <footer>Un petit rendez-vous quotidien jusqu'au 24 décembre.</footer>
+
+  <div class="modal" id="modal">
+    <button class="modal-btn modal-close" id="modal-close" aria-label="Fermer">&times;</button>
+    <button class="modal-btn modal-prev" id="modal-prev" aria-label="Précédente">&#8249;</button>
+    <div class="modal-frame">
+      <img id="modal-img" src="" alt="Chat du jour" referrerpolicy="no-referrer">
+      <p class="modal-caption" id="modal-caption"></p>
+    </div>
+    <button class="modal-btn modal-next" id="modal-next" aria-label="Suivante">&#8250;</button>
+  </div>
+
+  <script>
+    const IMAGES_CACHE_KEY = 'advent_queen_my_cat_urls';
+    const SHUFFLE_ORDER = false;
+
+    const grid = document.getElementById('calendar-grid');
+    const statusDateEl = document.getElementById('status-date');
+    const countdownEl = document.getElementById('countdown');
+    const progressTextEl = document.getElementById('progress-text');
+
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modal-img');
+    const modalCaption = document.getElementById('modal-caption');
+    const modalPrev = document.getElementById('modal-prev');
+    const modalNext = document.getElementById('modal-next');
+
+    let IMAGES = [];
+    let openedDaysList = [];
+    let currentModalDay = null;
+
+    // --- Chargement fiable des 24 photos de chats ---
+    async function loadCatImages() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(IMAGES_CACHE_KEY) || '[]');
+        if (Array.isArray(cached) && cached.length === 24) {
+          IMAGES = cached;
+          return;
+        }
+      } catch {}
+
+      try {
+        const requests = [1, 2, 3].map(() =>
+          fetch('https://api.thecatapi.com/v1/images/search?limit=10').then(r => {
+            if (!r.ok) throw new Error('API error');
+            return r.json();
+          })
+        );
+        const results = await Promise.all(requests);
+        const uniqueUrls = [...new Set(results.flat().map(item => item.url).filter(Boolean))].slice(0, 24);
+
+        if (uniqueUrls.length >= 24) {
+          IMAGES = uniqueUrls;
+          localStorage.setItem(IMAGES_CACHE_KEY, JSON.stringify(IMAGES));
+          return;
+        }
+      } catch {}
+
+      IMAGES = Array.from({ length: 24 }, (_, i) =>
+        `https://cataas.com/cat/cute?width=600&height=800&day=${i + 1}`
+      );
+    }
+
+    // --- Plus gros flocons doux (blancs & rose pâle) ---
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      resizeCanvas();
+      const count = Math.min(75, Math.floor(window.innerWidth / 18));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 4.2 + 2.4,
+        speed: Math.random() * 0.75 + 0.35,
+        angle: Math.random() * Math.PI * 2,
+        opacity: Math.random() * 0.45 + 0.35,
+        isPink: Math.random() > 0.65
+      }));
+    }
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of snowflakes) {
+        f.angle += 0.009;
+        f.y += f.speed;
+        f.x += Math.sin(f.angle) * 0.55;
+
+        if (f.y > canvas.height + 10) {
+          f.y = -10;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 10) f.x = -10;
+        if (f.x < -10) f.x = canvas.width + 10;
+
+        ctx.beginPath();
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        if (f.isPink) {
+          grad.addColorStop(0, `rgba(235, 165, 190, ${f.opacity})`);
+          grad.addColorStop(1, `rgba(235, 165, 190, 0)`);
+        } else {
+          grad.addColorStop(0, `rgba(255, 255, 255, ${f.opacity})`);
+          grad.addColorStop(1, `rgba(255, 255, 255, 0)`);
+        }
+        ctx.fillStyle = grad;
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    initSnow();
+    animateSnow();
+
+    // --- Compte à rebours ---
+    function updateCountdown() {
+      const now = new Date();
+      const month = now.getMonth();
+      const day = now.getDate();
+
+      if (month === 11 && day >= 24) {
+        countdownEl.textContent = "Joyeux Noël";
+        return;
+      }
+
+      const target = month === 11
+        ? new Date(now.getFullYear(), 11, day + 1, 0, 0, 0)
+        : new Date(now.getFullYear(), 11, 1, 0, 0, 0);
+
+      const diff = Math.max(0, target - now);
+      const daysLeft = Math.floor(diff / 86400000);
+      const hrs = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+      countdownEl.textContent = daysLeft > 0 ? `${daysLeft}j ${hrs}:${mins}:${secs}` : `${hrs}:${mins}:${secs}`;
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // --- Utilitaires ---
+    function getFallbackImage(day) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="533" viewBox="0 0 400 533">
+          <rect width="100%" height="100%" fill="#f6dbe5"/>
+          <text x="50%" y="48%" fill="#4a1528" font-family="Georgia, serif" font-size="28" text-anchor="middle">Jour ${day}</text>
+          <text x="50%" y="55%" fill="#8c4860" font-family="sans-serif" font-size="13" text-anchor="middle">Image indisponible</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function updateProgress() {
+      progressTextEl.textContent = `${openedDaysList.length} / 24`;
+    }
+
+    function mountImage(container, day) {
+      if (container.querySelector('img')) return;
+      const img = document.createElement('img');
+      img.referrerPolicy = 'no-referrer';
+      img.src = IMAGES[day - 1] || `https://cataas.com/cat/cute?width=600&height=800&day=${day}`;
+      img.alt = `Photo du ${day} décembre`;
+
+      let triedBackup = false;
+      img.onerror = () => {
+        if (!triedBackup) {
+          triedBackup = true;
+          img.src = `https://cataas.com/cat?width=600&height=800&r=${day}`;
+        } else {
+          img.onerror = null;
+          img.src = getFallbackImage(day);
+        }
+      };
+      container.prepend(img);
+    }
+
+    // --- Galerie Modale ---
+    function openModalForDay(day) {
+      currentModalDay = day;
+      const imgEl = document.querySelector(`.door[data-day="${day}"] .door-content img`);
+      modalImg.src = imgEl ? imgEl.src : (IMAGES[day - 1] || getFallbackImage(day));
+      modalCaption.textContent = `${day} décembre — Maison Queen My`;
+
+      const idx = openedDaysList.indexOf(day);
+      modalPrev.classList.toggle('hidden', idx <= 0);
+      modalNext.classList.toggle('hidden', idx === -1 || idx >= openedDaysList.length - 1);
+
+      modal.classList.add('active');
+    }
+
+    function navigateModal(dir) {
+      if (currentModalDay === null) return;
+      const idx = openedDaysList.indexOf(currentModalDay);
+      const nextIdx = idx + dir;
+      if (nextIdx >= 0 && nextIdx < openedDaysList.length) {
+        openModalForDay(openedDaysList[nextIdx]);
+      }
+    }
+
+    document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('active'));
+    modalPrev.addEventListener('click', () => navigateModal(-1));
+    modalNext.addEventListener('click', () => navigateModal(1));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('active');
+    });
+    window.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('active')) return;
+      if (e.key === 'Escape') modal.classList.remove('active');
+      if (e.key === 'ArrowLeft') navigateModal(-1);
+      if (e.key === 'ArrowRight') navigateModal(1);
+    });
+
+    // --- Rendu principal ---
+    function renderCalendar() {
+      const now = new Date();
+      const month = now.getMonth(); // 11 = Décembre
+      const currentDay = now.getDate();
+
+      const formatted = now.toLocaleDateString('fr-FR', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+      statusDateEl.innerHTML = `<strong>${formatted}</strong>`;
+
+      grid.innerHTML = '';
+      openedDaysList = [];
+
+      let days = Array.from({ length: 24 }, (_, i) => i + 1);
+      if (SHUFFLE_ORDER) {
+        days.sort((a, b) => Math.sin(a * 999) - Math.sin(b * 999));
+      }
+
+      const starSvg = `<svg class="ornament" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"/></svg>`;
+
+      days.forEach((day, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'door-wrapper';
+        wrapper.style.animationDelay = `${index * 0.025}s`;
+
+        const door = document.createElement('div');
+        door.className = 'door';
+        door.dataset.day = day;
+
+        let isPast = false;
+        let isToday = false;
+        let isLocked = true;
+
+        if (month === 11) {
+          if (day < currentDay) {
+            isPast = true;
+            isLocked = false;
+          } else if (day === currentDay) {
+            isToday = true;
+            isLocked = false;
+          }
+        }
+
+        // Seuls les jours passés sont déjà ouverts ; la case du jour attend toujours le clic
+        const isOpen = isPast;
+
+        if (isOpen) {
+          door.classList.add('is-open');
+          openedDaysList.push(day);
+        } else if (isToday) {
+          door.classList.add('is-today');
+        } else {
+          door.classList.add('is-locked');
+        }
+
+        const content = document.createElement('div');
+        content.className = 'door-content';
+
+        const badge = document.createElement('span');
+        badge.className = 'day-badge';
+        badge.textContent = `${day} déc.`;
+        content.appendChild(badge);
+
+        if (isOpen) {
+          mountImage(content, day);
+        }
+
+        content.addEventListener('click', () => {
+          if (door.classList.contains('is-open')) {
+            openModalForDay(day);
+          }
+        });
+
+        const cover = document.createElement('div');
+        cover.className = 'door-cover';
+
+        const displayNum = String(day).padStart(2, '0');
+        const labelText = isToday ? 'Ouvrir' : 'Décembre';
+        cover.innerHTML = `${isToday ? starSvg : ''}<span class="door-number">${displayNum}</span><span class="door-label">${labelText}</span>`;
+
+        cover.addEventListener('click', () => {
+          if (isLocked) {
+            door.classList.remove('shake');
+            void door.offsetWidth;
+            door.classList.add('shake');
+            return;
+          }
+          mountImage(content, day);
+          door.classList.remove('is-today');
+          door.classList.add('is-open');
+          if (!openedDaysList.includes(day)) {
+            openedDaysList.push(day);
+            openedDaysList.sort((a, b) => a - b);
+            updateProgress();
+          }
+        });
+
+        door.appendChild(content);
+        door.appendChild(cover);
+        wrapper.appendChild(door);
+        grid.appendChild(wrapper);
+      });
+
+      openedDaysList.sort((a, b) => a - b);
+      updateProgress();
+    }
+
+    loadCatImages().then(renderCalendar);
+  </script>
+</body>
+</html>
